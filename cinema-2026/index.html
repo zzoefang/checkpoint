@@ -5,7 +5,7 @@
 @media print{body,main{background:white;margin:0;padding:0}main{max-width:none}main>*:not(#full):not(h1),#full>button{display:none}#full{display:block!important;overflow:visible}td,td:first-child,th{min-width:0;padding:2px}td button{min-height:0;padding:0;font-size:11px}h1{font-size:22px}th{color:black}}
 
 #save{position:sticky;top:0;z-index:3;display:block;width:100%;background:#a23621;color:white;border-radius:6px;font-weight:600;margin:16px 0;padding:13px}
-#sheet{background:#faf8f1;border:0;width:min(100%,610px);max-width:100%;height:100vh;height:100dvh;max-height:100%;padding:0;margin:auto;overflow:auto}
+#sheet{background:#faf8f1;border:0;width:100vw;max-width:100%;height:100vh;height:100dvh;max-height:100%;padding:0;margin:auto;overflow:auto}
 #sheet[open]{display:flex;flex-direction:column}
 #sheet img{display:block;width:100%;height:auto;min-height:0;flex:1;object-fit:contain;-webkit-touch-callout:default;user-select:auto}
 #sheet .actions{flex:none;text-align:center;padding:8px 6px max(12px,env(safe-area-inset-bottom));border-top:1px solid #d7d3cb}
@@ -16,12 +16,24 @@
 #sheet.clean .actions{display:none}
 body:has(#sheet[open]){overflow:hidden}
 @media print{#sheet[open],#save{display:none}}
+
+#preview{flex:1;min-height:0;overflow:auto}
+#preview img{width:100%;height:100%;object-fit:contain}
+#preview.large img{width:max(200%,1100px);max-width:none;height:auto}
+#sheet .actions{padding:5px 0}
+#sheet .actions button,#sheet .actions a{padding:8px 7px;font-size:14px;min-height:40px}
+#sheet.clean{background:#faf8f1}
+#overview{display:block;width:100%;max-height:95dvh;object-fit:contain;cursor:zoom-in}
+#full.fit table{display:none}
+#full:not(.fit) #overview{display:none}
+@media(max-height:480px){#sheet .actions p,#sheet .actions a{display:none}#sheet .actions{font-size:0;padding:0}}
+@media print{#full.fit table{display:table}#overview{display:none!important}}
 </style>
 <main><header>FILM SELECTION<span>2026</span></header><h1>年度电影二选一</h1>
 <nav><button>逐场选</button><button>各轮对阵</button><button>完整表格</button><span id="count"></span></nav><progress max=31 value=0></progress>
 <button id="save">保存完整对阵图</button><div id="stage" aria-live=polite></div><div id="full" hidden></div>
 <footer><button id="undo">撤销</button><span id="status"></span><button id="reset">重新开始</button></footer>
-<dialog><p>清空全部选择，重新开始？</p><button id="cancel">取消</button><button id="clear">清空</button></dialog><dialog id="sheet" aria-label="完整对阵图"><img id="poster" alt="年度冠军及每轮对阵，轻触切换截图模式"><div class="actions"><button id="share">保存图片</button><button id="clean">纯图截图</button><button id="closeSheet">关闭</button><p id="hint"></p><a id="download">下载 PNG</a> · 轻触图片切换截图模式</div></dialog></main>
+<dialog><p>清空全部选择，重新开始？</p><button id="cancel">取消</button><button id="clear">清空</button></dialog><dialog id="sheet" aria-label="完整对阵图"><div id="preview"><img id="poster" alt="年度冠军及每轮对阵，轻触切换截图模式"></div><div class="actions"><button id="share">保存图片</button><button id="zoom">放大</button><button id="clean">纯图截图</button><button id="closeSheet">关闭</button><p id="hint"></p><a id="download">下载 PNG</a> · 轻触图片切换截图模式</div></dialog></main>
 <script>
 'use strict';
 const films=`奥德赛|The Odyssey|8.3|tt33764258|2
@@ -57,7 +69,7 @@ const films=`奥德赛|The Odyssey|8.3|tt33764258|2
 惊变28年2：白骨圣殿|28 Years Later: The Bone Temple|7.2|tt32141377|16
 请求救援|Send Help|6.7|tt8036976|22`.split('\n').map(x=>x.split('|'))
 const $=s=>document.querySelector(s),stage=$('#stage'),full=$('#full'),tabs=[...document.querySelectorAll('nav button')],labels=['32 强','16 强','8 强','半决赛','决赛','年度冠军'],key='cinema2026-v2';
-let votes={},stack=[],view=0,edit=null,round=0,tree,done;
+let editing=false;let votes={},stack=[],view=0,edit=null,round=0,tree,done;
 function migrate(old){
  const kept={...old};
  for(const j of [10,20])for(let r=0;r<5;r++)delete kept[r+'-'+((j>>r)&~1)];
@@ -74,7 +86,7 @@ function build(){
 }
 function backup(){stack.push({...votes});if(stack.length>80)stack.shift()}
 function pick(r,j,v){if(tree[r][j]==null||tree[r][j+1]==null)return;if(votes[r+'-'+j]!==v){backup();votes[r+'-'+j]=v}edit=null;draw()}
-function jump(n){view=n;edit=null;draw();window.scrollTo(0,0)}
+function jump(n){editing=false;view=n;edit=null;draw();window.scrollTo(0,0)}
 tabs.forEach((b,n)=>b.onclick=()=>jump(n))
 function draw(){
  build();try{localStorage.setItem(key,JSON.stringify({votes,stack}));$('#status').textContent='已保存在此浏览器'}catch{$('#status').textContent='仅本次有效'}
@@ -83,7 +95,17 @@ function draw(){
  let table='<table><tr>'+labels.map(t=>'<th>'+t+'</th>').join('')+'</tr>';
  for(let i=0;i<32;i++){table+='<tr>';tree.forEach((row,r)=>{let span=2**r;if(i%span)return;let j=i/span,v=row[j],win=r<5&&v!=null&&tree[r+1][j>>1]===v;table+='<td rowspan="'+span+'">'+(v==null?'':r===5?films[v][0]:'<button class="'+(win?'won':'')+'" '+(row[j^1]==null?'disabled':'')+' onclick="pick('+[r,j-(j%2),v]+')">'+(r?'':films[v][4]+'　')+films[v][0]+(r?'':'　'+films[v][2])+'</button>')+'</td>'});table+='</tr>'}full.innerHTML=table+'</table><button id="bottomSave" style="color:#a23621;font-weight:bold">保存完整对阵图</button><button onclick="window.print()">打印对阵表</button>';
  $('#bottomSave').onclick=()=>$('#save').click();
- if(view===2)return;
+ if(view===2){
+ full.insertAdjacentHTML('afterbegin','<img id="overview" alt="六列完整对阵图，轻触预览"><button id="toggleTable"></button>');
+ const overview=$('#overview'),toggle=$('#toggleTable');
+ function switchMode(fit){
+  full.classList.toggle('fit',fit);toggle.textContent=fit?'切换至可编辑表格':'整图预览';
+  if(fit)overview.src=renderBracketImage()
+ }
+ overview.onclick=()=>$('#save').click();
+ toggle.onclick=()=>{editing=full.classList.contains('fit');switchMode(!editing)};
+ switchMode(!editing);return
+ }
  let match=edit;
  for(let r=0;r<5;r++)for(let j=0;j<tree[r].length;j+=2)if(!match&&tree[r+1][j/2]==null)match=[r,j];
  if(view===1){
@@ -102,40 +124,48 @@ $('#reset').onclick=()=>$('dialog').showModal();$('#cancel').onclick=()=>$('dial
 const sheet=$('#sheet'), picture=$('#poster'), hint=$('#hint'), share=$('#share'), download=$('#download');
 const filename='cinema-2026.png';
 function renderBracketImage(){
- const c=document.createElement('canvas');c.width=1440;c.height=2800;
- const ctx=c.getContext('2d'),ink='#172e40',red='#a23621',cream='#faf8f1',dim='#506270';
- const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
- function write(t,x,y,size,max,color=ink,weight=500,align='left'){
-  ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';
-  ctx.font=weight+' '+size+'px "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
-  ctx.fillText(t,x,y,max);
+ const c=document.createElement('canvas');c.width=2640;c.height=2130;
+ const g=c.getContext('2d'),ink='#172e40',red='#a23621',line='#8b989f',cream='#faf8f1';
+ const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)};
+ function write(t,x,y,size,max,color=ink,weight=500,align='center'){
+  g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';
+  g.font=weight+' '+size+'px "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+  g.fillText(t,x,y,max)
  }
- rect(0,0,c.width,c.height,cream);rect(0,0,1440,330,ink);
- write('2026   /   年度电影二选一',56,56,40,800,cream,600);
- write('32 部电影    ·    已选 '+done+' / 31',1384,56,36,550,cream,400,'right');
- rect(56,103,1328,2,'#71818d');
- write('年度冠军',56,177,48,230,'#ffbc98',700);
- const best=films[tree[5][0]]||['待决出',''];
- write(best[0],320,180,72,1050,cream,700);write(best[1],320,268,41,1050,'#e6e2d9',400);
- let y=350;
- for(let r=0;r<5;r++){
-  rect(48,y+6,1344,66,r===4?red:ink);
-  write(labels[r],76,y+39,40,470,'white',700);
-  write(r===0?'红色圆点标记胜者':(tree[r].length/2)+' 场',1362,y+39,35,670,'white',500,'right');
-  y+=74;
-  for(let j=0;j<tree[r].length;j+=2){
-   const winner=tree[r+1][j/2];
-   rect(48,y,1344,64,j%4?'#f0eee8':'#ffffff');
-   write('vs',720,y+32,31,70,dim,400,'center');
-   for(let side=0;side<2;side++){
-    const v=tree[r][j+side],win=v!=null&&v===winner;
-    write(v==null?'待晋级':films[v][0],side?799:641,y+32,42,526,win?red:dim,win?700:400,side?'left':'right');
-    if(win){ctx.beginPath();ctx.arc(side?1356:84,y+32,11,0,2*Math.PI);ctx.fillStyle=red;ctx.fill()}
+ const xs=[26,682,1072,1462,1852,2242,2614],top=182,h=60,champ=tree[5][0];
+ rect(0,0,c.width,c.height,cream);
+ write('2026 年度电影二选一',34,58,62,750,ink,750,'left');
+ write(champ==null?'已选 '+done+' / 31':'年度冠军　'+films[champ][0],2606,59,54,1700,red,700,'right');
+ rect(26,top,2588,h*32,'#fff');
+ for(let r=0;r<6;r++){
+  const x=xs[r],w=xs[r+1]-x,mid=x+w/2,step=h*2**r;
+  rect(x,108,w,74,r===5?red:ink);
+  write(['32 强','16 强','8 强','4 强','决赛','冠军'][r],mid,145,46,w-10,'white',700);
+  tree[r].forEach((v,i)=>{
+   const y=top+i*step,cy=y+step/2;
+   const win=v!=null&&(r===5||tree[r+1][i>>1]===v),best=v!=null&&v===champ;
+   if(r===5||best)rect(x,y,w,step,'#fbeadd');
+   else if(win)rect(x,y,w,step,'#f7f6ef');
+   if(i)rect(x,y-1,w,i%2?2:3,i%2?line:ink);
+   if(v==null)return;
+   const title=films[v][0],color=win?red:ink;
+   if(!r){
+    write(String(films[v][4]).padStart(2,'0'),x+36,cy,33,60,'#52626c',600);
+    write(title,x+78,cy,43,w-90,color,win?700:500,'left');
+   }else{
+    let parts=[title],split=title.indexOf('：');
+    if(title.length>7){
+     let pos=split>0?split+1:Math.ceil(title.length/2);
+     parts=[title.slice(0,pos),title.slice(pos)]
+    }
+    const size=r===5?62:46;
+    parts.forEach((p,k)=>write(p,mid,cy+(k-(parts.length-1)/2)*(size+5),size,w-20,color,win?750:550));
    }
-   y+=64;
-  }
-  y+=12;
+  });
+  rect(x,top,3,h*32,ink);
+  if(r)rect(x,108,2,74,'#faf8f1')
  }
+ rect(2611,top,3,h*32,ink);rect(26,top+h*32,2588,3,ink);
  return c.toDataURL('image/png')
 }
 $('#save').onclick=()=>{
@@ -156,10 +186,15 @@ $('#save').onclick=()=>{
    if(e.name!=='AbortError')hint.textContent='请长按图片保存，或下载 PNG。'
   }
  };
- sheet.classList.remove('clean');sheet.showModal();sheet.scrollTop=0;
+ setZoom(false);sheet.classList.remove('clean');sheet.showModal();sheet.scrollTop=0;
 };
 $('#closeSheet').onclick=()=>sheet.close();
-$('#clean').onclick=()=>sheet.classList.add('clean');
-picture.onclick=()=>sheet.classList.toggle('clean');
-sheet.onclose=()=>{picture.removeAttribute('src');download.removeAttribute('href');share.onclick=null};
+function setZoom(on){
+ $('#preview').classList.toggle('large',on);$('#zoom').textContent=on?'适应屏幕':'放大';
+ $('#preview').scrollTo(0,0)
+}
+$('#zoom').onclick=()=>setZoom(!$('#preview').classList.contains('large'));
+$('#clean').onclick=()=>{setZoom(false);sheet.classList.add('clean')};
+picture.onclick=()=>{if(!$('#preview').classList.contains('large'))sheet.classList.toggle('clean')};
+sheet.onclose=()=>{if(sheet.open)return;picture.removeAttribute('src');download.removeAttribute('href');share.onclick=null};
 </script></html>
