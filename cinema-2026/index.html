@@ -2,9 +2,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#172e40;font:16px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:24px 5%}header,nav,.line,footer{display:flex;justify-content:space-between;align-items:center;gap:10px}header{border-top:3px solid #aa3823;padding:14px 0;color:#a23621;letter-spacing:2px;font:bold 13px Georgia}h1{font:700 clamp(26px,5vw,42px) Georgia,"Songti SC",serif;margin:10px 0 24px}button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:6px}button:disabled{opacity:.45;cursor:default}nav{border-bottom:1px solid #adb5b8;justify-content:start;gap:22px}nav button{border-bottom:3px solid transparent}nav .on{color:#a23621;border-color:currentColor;font-weight:700}nav span{margin-left:auto;font-variant-numeric:tabular-nums}progress{display:block;width:100%;height:4px;border:0;accent-color:#ad3923}progress::-webkit-progress-bar{background:#e1dfd7}progress::-webkit-progress-value{background:#ad3923}h2{font-size:18px;margin:24px 0 16px}section{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}i{text-align:center;font:italic 20px Georgia;color:#a23621}.film{text-align:left;padding:24px;background:white;border:1px solid #b0b9bd;border-radius:5px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;gap:15px;box-shadow:0 3px 0 #162c3f12}.film b{font-size:clamp(20px,3vw,26px);line-height:1.35}.film small{display:block;margin-top:4px;font:16px Georgia;color:#506272}.line{font-size:14px}.line strong{color:#a23621}.film em{font:600 15px system-ui;color:#a23621}.film:active,.chosen{background:#fce9df;border-color:#ad3923}@media(hover:hover){button:enabled:hover{color:#a23621;background:#f7ebe3}}footer{margin:18px 0;border-top:1px solid #bbc1bf;padding-top:8px;font-size:15px}#status{color:#526170;font-size:13px}summary{cursor:pointer;padding:14px 0;font-weight:bold}details{border-bottom:1px solid #adb5b8}.pair{display:block;width:100%;text-align:left;padding:12px 4px;border-top:1px solid #d8d9d6}.pair small{display:block;color:#526170}.pair b{color:#a23621}#final{background:#192f3f;color:white;text-align:center;padding:46px 10px;margin:24px 0}#final h2{font:700 30px Georgia,serif}#full{overflow:auto;margin-top:16px}table{border-collapse:collapse;width:100%;background:white;font-size:14px}td,th{border:1px solid #8d999f;padding:5px;min-width:120px}th{background:#192f3f;color:white}td:first-child{min-width:235px}td button{font-size:14px;min-height:30px}td button:disabled{opacity:1}.won{color:#a23621;font-weight:bold}dialog{border:1px solid;padding:25px;color:inherit}dialog::backdrop{background:#15273980}dialog button{margin:5px 6px;border:1px solid;padding:10px 18px}
 @media(max-width:640px){main{padding:16px}section{grid-template-columns:1fr;gap:6px}.film{min-height:148px;padding:15px 18px;gap:8px}h2{margin:18px 0 12px}h1{margin:4px 0 12px}nav{gap:10px}nav button{font-size:15px}footer{margin:12px 0}header{padding:10px 0}}
-@media print{body,main{background:white;margin:0;padding:0}main{max-width:none}main>*:not(#full):not(h1){display:none}#full{display:block!important;overflow:visible}td,td:first-child,th{min-width:0;padding:2px}td button{min-height:0;padding:0;font-size:11px}h1{font-size:22px}th{color:black}}
+@media print{body,main{background:white;margin:0;padding:0}main{max-width:none}main>*:not(#full):not(h1),#full>button{display:none}#full{display:block!important;overflow:visible}td,td:first-child,th{min-width:0;padding:2px}td button{min-height:0;padding:0;font-size:11px}h1{font-size:22px}th{color:black}}
 
-#save{display:block;width:100%;background:#a23621;color:white;border-radius:6px;font-weight:600;margin:16px 0;padding:13px}
+#save{position:sticky;top:0;z-index:3;display:block;width:100%;background:#a23621;color:white;border-radius:6px;font-weight:600;margin:16px 0;padding:13px}
 #sheet{background:#faf8f1;border:0;width:min(100%,610px);max-width:100%;height:100vh;height:100dvh;max-height:100%;padding:0;margin:auto;overflow:auto}
 #sheet[open]{display:flex;flex-direction:column}
 #sheet img{display:block;width:100%;height:auto;min-height:0;flex:1;object-fit:contain;-webkit-touch-callout:default;user-select:auto}
@@ -13,13 +13,13 @@
 #sheet #share{color:white;background:#a23621;border-radius:5px}
 #sheet p{margin:4px auto;font-size:13px;color:#475b6a}
 #sheet.clean{background:#172e40;cursor:pointer}
-#sheet.clean .actions,#save[hidden]{display:none}
+#sheet.clean .actions{display:none}
 body:has(#sheet[open]){overflow:hidden}
 @media print{#sheet[open],#save{display:none}}
 </style>
 <main><header>FILM SELECTION<span>2026</span></header><h1>年度电影二选一</h1>
 <nav><button>逐场选</button><button>各轮对阵</button><button>完整表格</button><span id="count"></span></nav><progress max=31 value=0></progress>
-<button id="save" hidden>保存完整对阵图</button><div id="stage" aria-live=polite></div><div id="full" hidden></div>
+<button id="save">保存完整对阵图</button><div id="stage" aria-live=polite></div><div id="full" hidden></div>
 <footer><button id="undo">撤销</button><span id="status"></span><button id="reset">重新开始</button></footer>
 <dialog><p>清空全部选择，重新开始？</p><button id="cancel">取消</button><button id="clear">清空</button></dialog><dialog id="sheet" aria-label="完整对阵图"><img id="poster" alt="年度冠军及每轮对阵，轻触切换截图模式"><div class="actions"><button id="share">保存图片</button><button id="clean">纯图截图</button><button id="closeSheet">关闭</button><p id="hint"></p><a id="download">下载 PNG</a> · 轻触图片切换截图模式</div></dialog></main>
 <script>
@@ -77,11 +77,12 @@ function pick(r,j,v){if(tree[r][j]==null||tree[r][j+1]==null)return;if(votes[r+'
 function jump(n){view=n;edit=null;draw();window.scrollTo(0,0)}
 tabs.forEach((b,n)=>b.onclick=()=>jump(n))
 function draw(){
- build();$('#save').hidden=done!==31;try{localStorage.setItem(key,JSON.stringify({votes,stack}));$('#status').textContent='已保存在此浏览器'}catch{$('#status').textContent='仅本次有效'}
+ build();try{localStorage.setItem(key,JSON.stringify({votes,stack}));$('#status').textContent='已保存在此浏览器'}catch{$('#status').textContent='仅本次有效'}
  $('#count').textContent=done+' / 31';$('progress').value=done;$('#undo').disabled=!stack.length;$('#reset').disabled=!done;
  tabs.forEach((t,i)=>t.className=view===i?'on':'');stage.innerHTML='';full.hidden=view!==2;
  let table='<table><tr>'+labels.map(t=>'<th>'+t+'</th>').join('')+'</tr>';
- for(let i=0;i<32;i++){table+='<tr>';tree.forEach((row,r)=>{let span=2**r;if(i%span)return;let j=i/span,v=row[j],win=r<5&&v!=null&&tree[r+1][j>>1]===v;table+='<td rowspan="'+span+'">'+(v==null?'':r===5?films[v][0]:'<button class="'+(win?'won':'')+'" '+(row[j^1]==null?'disabled':'')+' onclick="pick('+[r,j-(j%2),v]+')">'+(r?'':films[v][4]+'　')+films[v][0]+(r?'':'　'+films[v][2])+'</button>')+'</td>'});table+='</tr>'}full.innerHTML=table+'</table><button onclick="window.print()">打印对阵表</button>';
+ for(let i=0;i<32;i++){table+='<tr>';tree.forEach((row,r)=>{let span=2**r;if(i%span)return;let j=i/span,v=row[j],win=r<5&&v!=null&&tree[r+1][j>>1]===v;table+='<td rowspan="'+span+'">'+(v==null?'':r===5?films[v][0]:'<button class="'+(win?'won':'')+'" '+(row[j^1]==null?'disabled':'')+' onclick="pick('+[r,j-(j%2),v]+')">'+(r?'':films[v][4]+'　')+films[v][0]+(r?'':'　'+films[v][2])+'</button>')+'</td>'});table+='</tr>'}full.innerHTML=table+'</table><button id="bottomSave" style="color:#a23621;font-weight:bold">保存完整对阵图</button><button onclick="window.print()">打印对阵表</button>';
+ $('#bottomSave').onclick=()=>$('#save').click();
  if(view===2)return;
  let match=edit;
  for(let r=0;r<5;r++)for(let j=0;j<tree[r].length;j+=2)if(!match&&tree[r+1][j/2]==null)match=[r,j];
@@ -100,7 +101,7 @@ $('#reset').onclick=()=>$('dialog').showModal();$('#cancel').onclick=()=>$('dial
 
 const sheet=$('#sheet'), picture=$('#poster'), hint=$('#hint'), share=$('#share'), download=$('#download');
 const filename='cinema-2026.png';
-function poster(){
+function renderBracketImage(){
  const c=document.createElement('canvas');c.width=1440;c.height=2800;
  const ctx=c.getContext('2d'),ink='#172e40',red='#a23621',cream='#faf8f1',dim='#506270';
  const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
@@ -111,10 +112,10 @@ function poster(){
  }
  rect(0,0,c.width,c.height,cream);rect(0,0,1440,330,ink);
  write('2026   /   年度电影二选一',56,56,40,800,cream,600);
- write('32 部电影    ·    31 场选择',1384,56,36,550,cream,400,'right');
+ write('32 部电影    ·    已选 '+done+' / 31',1384,56,36,550,cream,400,'right');
  rect(56,103,1328,2,'#71818d');
  write('年度冠军',56,177,48,230,'#ffbc98',700);
- const best=films[tree[5][0]];
+ const best=films[tree[5][0]]||['待决出',''];
  write(best[0],320,180,72,1050,cream,700);write(best[1],320,268,41,1050,'#e6e2d9',400);
  let y=350;
  for(let r=0;r<5;r++){
@@ -127,8 +128,8 @@ function poster(){
    rect(48,y,1344,64,j%4?'#f0eee8':'#ffffff');
    write('vs',720,y+32,31,70,dim,400,'center');
    for(let side=0;side<2;side++){
-    const v=tree[r][j+side],win=v===winner;
-    write(films[v][0],side?799:641,y+32,42,526,win?red:dim,win?700:400,side?'left':'right');
+    const v=tree[r][j+side],win=v!=null&&v===winner;
+    write(v==null?'待晋级':films[v][0],side?799:641,y+32,42,526,win?red:dim,win?700:400,side?'left':'right');
     if(win){ctx.beginPath();ctx.arc(side?1356:84,y+32,11,0,2*Math.PI);ctx.fillStyle=red;ctx.fill()}
    }
    y+=64;
@@ -138,8 +139,8 @@ function poster(){
  return c.toDataURL('image/png')
 }
 $('#save').onclick=()=>{
- if(done!==31)return;
- const url=poster();
+ 
+ const url=renderBracketImage();
  picture.src=url;download.href=url;download.download=filename;
  let file;
  try{
@@ -155,7 +156,7 @@ $('#save').onclick=()=>{
    if(e.name!=='AbortError')hint.textContent='请长按图片保存，或下载 PNG。'
   }
  };
- sheet.classList.remove('clean');sheet.showModal();
+ sheet.classList.remove('clean');sheet.showModal();sheet.scrollTop=0;
 };
 $('#closeSheet').onclick=()=>sheet.close();
 $('#clean').onclick=()=>sheet.classList.add('clean');
