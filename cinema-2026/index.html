@@ -1,0 +1,87 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>2026 年度电影二选一</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#172e40;font:16px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:24px 5%}header,nav,.line,footer{display:flex;justify-content:space-between;align-items:center;gap:10px}header{border-top:3px solid #aa3823;padding:14px 0;color:#a23621;letter-spacing:2px;font:bold 13px Georgia}h1{font:700 clamp(26px,5vw,42px) Georgia,"Songti SC",serif;margin:10px 0 24px}button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:6px}button:disabled{opacity:.45;cursor:default}nav{border-bottom:1px solid #adb5b8;justify-content:start;gap:22px}nav button{border-bottom:3px solid transparent}nav .on{color:#a23621;border-color:currentColor;font-weight:700}nav span{margin-left:auto;font-variant-numeric:tabular-nums}progress{display:block;width:100%;height:4px;border:0;accent-color:#ad3923}progress::-webkit-progress-bar{background:#e1dfd7}progress::-webkit-progress-value{background:#ad3923}h2{font-size:18px;margin:24px 0 16px}section{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px}i{text-align:center;font:italic 20px Georgia;color:#a23621}.film{text-align:left;padding:24px;background:white;border:1px solid #b0b9bd;border-radius:5px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;gap:15px;box-shadow:0 3px 0 #162c3f12}.film b{font-size:clamp(20px,3vw,26px);line-height:1.35}.film small{display:block;margin-top:4px;font:16px Georgia;color:#506272}.line{font-size:14px}.line strong{color:#a23621}.film em{font:600 15px system-ui;color:#a23621}.film:active,.chosen{background:#fce9df;border-color:#ad3923}@media(hover:hover){button:enabled:hover{color:#a23621;background:#f7ebe3}}footer{margin:18px 0;border-top:1px solid #bbc1bf;padding-top:8px;font-size:15px}#status{color:#526170;font-size:13px}summary{cursor:pointer;padding:14px 0;font-weight:bold}details{border-bottom:1px solid #adb5b8}.pair{display:block;width:100%;text-align:left;padding:12px 4px;border-top:1px solid #d8d9d6}.pair small{display:block;color:#526170}.pair b{color:#a23621}#final{background:#192f3f;color:white;text-align:center;padding:46px 10px;margin:24px 0}#final h2{font:700 30px Georgia,serif}#full{overflow:auto;margin-top:16px}table{border-collapse:collapse;width:100%;background:white;font-size:14px}td,th{border:1px solid #8d999f;padding:5px;min-width:120px}th{background:#192f3f;color:white}td:first-child{min-width:235px}td button{font-size:14px;min-height:30px}td button:disabled{opacity:1}.won{color:#a23621;font-weight:bold}dialog{border:1px solid;padding:25px;color:inherit}dialog::backdrop{background:#15273980}dialog button{margin:5px 6px;border:1px solid;padding:10px 18px}
+@media(max-width:640px){main{padding:16px}section{grid-template-columns:1fr;gap:6px}.film{min-height:148px;padding:15px 18px;gap:8px}h2{margin:18px 0 12px}h1{margin:4px 0 12px}nav{gap:10px}nav button{font-size:15px}footer{margin:12px 0}header{padding:10px 0}}
+@media print{body,main{background:white;margin:0;padding:0}main{max-width:none}main>*:not(#full):not(h1){display:none}#full{display:block!important;overflow:visible}td,td:first-child,th{min-width:0;padding:2px}td button{min-height:0;padding:0;font-size:11px}h1{font-size:22px}th{color:black}}
+</style>
+<main><header>FILM SELECTION<span>2026</span></header><h1>年度电影二选一</h1>
+<nav><button>逐场选</button><button>各轮对阵</button><button>完整表格</button><span id="count"></span></nav><progress max=31 value=0></progress>
+<div id="stage" aria-live=polite></div><div id="full" hidden></div>
+<footer><button id="undo">撤销</button><span id="status"></span><button id="reset">重新开始</button></footer>
+<dialog><p>清空全部选择，重新开始？</p><button id="cancel">取消</button><button id="clear">清空</button></dialog></main>
+<script>
+'use strict';
+const films=`奥德赛|The Odyssey|8.3|tt33764258|2
+星球大战：曼达洛人与古古|Star Wars: The Mandalorian and Grogu|6.7|tt30825738|20
+复仇者联盟5：毁灭之日|Avengers: Doomsday|6.9|tt21357150|18
+宇宙巨人希曼|Masters of the Universe|6.4|tt0427340|24
+可能的爱|Possible Love|7.5|tt37803364|8
+爱情抓马|The Drama|7.1|tt33071426|17
+峡湾|Fjord|7.4|tt35410859|11
+平行故事|Histoires parallèles|5.9|tt36646880|31
+蜘蛛侠：崭新之日|Spider-Man: Brand New Day|7.8|tt22084616|7
+超级少女|Supergirl|5.8|tt8814476|32
+生化危机：爆发夜|Resident Evil|7.4|tt35538033|13
+挖掘者|Digger|7.5|tt31450459|9
+野马九号|Wild Horse Nine|8.1|tt15799564|5
+浴血黑帮：不朽传奇|Peaky Blinders: The Immortal Man|6.5|tt15574124|23
+迈克尔·杰克逊：巨星之路|Michael|7.3|tt11378946|15
+穿普拉达的女王2|The Devil Wears Prada 2|6.3|tt33612209|27
+挽救计划|Project Hail Mary|8.2|tt12042730|3
+揭秘日|Disclosure Day|6.3|tt15047880|25
+饥饿游戏：收获日出|The Hunger Games: Sunrise on the Reaping|7.4|tt32558705|10
+末世行者|The Dog Stars|6.2|tt21285562|28
+一切如你所见|You Can See Everything|8.7|tt45368240|1
+犯罪101|Crime 101|6.8|tt32430579|19
+罗斯|Rose|7.4|tt25399154|12
+呼啸山庄|Wuthering Heights|6.1|tt32897959|30
+沙丘3|Dune: Part Three|7.9|tt31378509|6
+极限审判|Mercy|6.2|tt31050594|29
+泥面人|Clayface|7.4|tt34890576|14
+后室|Backrooms|6.7|tt26657236|21
+黑球|La bola negra|8.1|tt35511966|4
+苦涩的圣诞节|Amarga Navidad|6.3|tt28088049|26
+惊变28年2：白骨圣殿|28 Years Later: The Bone Temple|7.2|tt32141377|16
+请求救援|Send Help|6.7|tt8036976|22`.split('\n').map(x=>x.split('|'))
+const $=s=>document.querySelector(s),stage=$('#stage'),full=$('#full'),tabs=[...document.querySelectorAll('nav button')],labels=['32 强','16 强','8 强','半决赛','决赛','年度冠军'],key='cinema2026-v2';
+let votes={},stack=[],view=0,edit=null,round=0,tree,done;
+function migrate(old){
+ const kept={...old};
+ for(const j of [10,20])for(let r=0;r<5;r++)delete kept[r+'-'+((j>>r)&~1)];
+ return kept
+}
+try{
+ let v=JSON.parse(localStorage.getItem(key));
+ if(v&&v.votes){votes=v.votes;stack=v.stack||[]}
+ else{let prev=JSON.parse(localStorage.getItem('cinema2026-v1'));if(prev&&prev.votes)votes=migrate(prev.votes)}
+}catch{}
+function build(){
+ tree=[films.map((_,i)=>i)];done=0;
+ for(let r=0;r<5;r++){let next=[];for(let j=0;j<tree[r].length;j+=2){let k=r+'-'+j,w=votes[k],a=tree[r][j],b=tree[r][j+1];if(a==null||b==null||!(w===a||w===b)){delete votes[k];w=null}else done++;next.push(w)}tree.push(next)}
+}
+function backup(){stack.push({...votes});if(stack.length>80)stack.shift()}
+function pick(r,j,v){if(tree[r][j]==null||tree[r][j+1]==null)return;if(votes[r+'-'+j]!==v){backup();votes[r+'-'+j]=v}edit=null;draw()}
+function jump(n){view=n;edit=null;draw();window.scrollTo(0,0)}
+tabs.forEach((b,n)=>b.onclick=()=>jump(n))
+function draw(){
+ build();try{localStorage.setItem(key,JSON.stringify({votes,stack}));$('#status').textContent='已保存在此浏览器'}catch{$('#status').textContent='仅本次有效'}
+ $('#count').textContent=done+' / 31';$('progress').value=done;$('#undo').disabled=!stack.length;$('#reset').disabled=!done;
+ tabs.forEach((t,i)=>t.className=view===i?'on':'');stage.innerHTML='';full.hidden=view!==2;
+ let table='<table><tr>'+labels.map(t=>'<th>'+t+'</th>').join('')+'</tr>';
+ for(let i=0;i<32;i++){table+='<tr>';tree.forEach((row,r)=>{let span=2**r;if(i%span)return;let j=i/span,v=row[j],win=r<5&&v!=null&&tree[r+1][j>>1]===v;table+='<td rowspan="'+span+'">'+(v==null?'':r===5?films[v][0]:'<button class="'+(win?'won':'')+'" '+(row[j^1]==null?'disabled':'')+' onclick="pick('+[r,j-(j%2),v]+')">'+(r?'':films[v][4]+'　')+films[v][0]+(r?'':'　'+films[v][2])+'</button>')+'</td>'});table+='</tr>'}full.innerHTML=table+'</table><button onclick="window.print()">打印对阵表</button>';
+ if(view===2)return;
+ let match=edit;
+ for(let r=0;r<5;r++)for(let j=0;j<tree[r].length;j+=2)if(!match&&tree[r+1][j/2]==null)match=[r,j];
+ if(view===1){
+ for(let r=0;r<5;r++){let d=document.createElement('details');d.open=r===(match?match[0]:4);d.innerHTML='<summary>'+labels[r]+'　'+tree[r+1].filter(x=>x!=null).length+' / '+tree[r+1].length+'</summary>';
+ for(let j=0;j<tree[r].length;j+=2){let b=document.createElement('button'),v=tree[r+1][j/2];b.className='pair';b.innerHTML=[j,j+1].map(i=>{let x=tree[r][i];return x==null?'待晋级':x===v?'<b>'+films[x][0]+'</b>':films[x][0]}).join('　/　')+'<small>'+(v==null?'第 '+(j/2+1)+' 组':'已选 '+films[v][0]+' · 点击改选')+'</small>';b.disabled=tree[r][j]==null||tree[r][j+1]==null;b.onclick=()=>{edit=[r,j];view=0;draw();window.scrollTo(0,0)};d.append(b)}stage.append(d)}
+ return}
+ if(!match){let f=films[tree[5][0]];stage.innerHTML='<div id="final">2026 年度冠军<h2>'+f[0]+'</h2>'+f[1]+'</div><button onclick="jump(2)">查看完整对阵表</button>';return}
+ let [r,j]=match;
+ stage.innerHTML='<h2>'+labels[r]+' · 第 '+(j/2+1)+' / '+tree[r].length/2+' 组</h2><section></section>';
+ let box=$('section');for(let v of tree[r].slice(j,j+2)){let f=films[v],b=document.createElement('button'),selected=tree[r+1][j/2]===v;b.className='film'+(selected?' chosen':'');b.innerHTML='<div class="line"><span>'+f[4]+' 号种子</span><strong>IMDb '+f[2]+'</strong></div><div><b>'+f[0]+'</b><small>'+f[1]+'</small></div><em>'+(selected?'已选 · 保留':'选这部')+'</em>';b.onclick=()=>pick(r,j,v);if(box.children.length)box.insertAdjacentHTML('beforeend','<i>vs</i>');box.append(b)}
+ if(edit)stage.insertAdjacentHTML('beforeend','<button onclick="jump(1)">返回各轮对阵</button>')
+}
+$('#undo').onclick=()=>{if(stack.length){votes=stack.pop();jump(0)}};
+$('#reset').onclick=()=>$('dialog').showModal();$('#cancel').onclick=()=>$('dialog').close();$('#clear').onclick=()=>{$('dialog').close();backup();votes={};jump(0)};draw()
+</script></html>
